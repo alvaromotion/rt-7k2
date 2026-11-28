@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15171b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rutina">
+<title>Rutina en casa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: entrenador directo, sin adornos; se usa con las manos ocupadas y el pulso arriba.
+   IDEA: la app se comporta como un disco de goma: negro, letra condensada verde, collarín rojo.
+   PICTURE: la sesión del día es la pantalla: lista grande, tocable, con temporizador fijo abajo.
+   COLOUR+TYPE: grafito #15171b, verde Ironside #2fd35a, rojo collarín #e5484d; Barlow Condensed + Barlow.
+   LAYOUT: una columna de máx. 640px, barra de navegación inferior, hoja inferior para cada ejercicio. */
+:root{color-scheme:dark;--bg:#15171b;--card:#1e2126;--line:#2c3037;--ink:#f1f3f5;--mute:#9aa3ad;--g:#2fd35a;--gd:#1d8f3c;--r:#e5484d;
+--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-top:var(--safe-t);overscroll-behavior-y:contain}
+html.lock,html.lock body{overflow:hidden}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:.2px}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(150px + var(--safe-b))}
+.view{display:none}.view.on{display:block}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 0 14px}
+.top h1{font-size:40px}
+.pill{font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
+.pill b{display:block;color:var(--g);font:600 15px Barlow}
+.hero{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;border:26px solid #23272d}
+.hero .k{font:600 14px Barlow;color:var(--g);position:relative;z-index:1}
+.hero h2{font-size:34px;margin:4px 0 6px;position:relative;z-index:1}
+.hero p{margin:0;color:var(--mute);position:relative;z-index:1;max-width:44ch}
+.rot{display:flex;gap:6px;margin:14px 0 0;position:relative;z-index:1}
+.rot i{flex:1;max-width:38px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font:800 15px "Barlow Condensed";font-style:normal;color:var(--mute)}
+.rot i.was{background:#2a2f36;color:var(--ink)}
+.rot i.now{background:var(--g);border-color:var(--g);color:#0c1a10}
+.done-bar{display:flex;align-items:center;gap:10px;background:#1f2a22;border:1px solid var(--gd);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 12px;font-size:15px}
+.done-bar span{flex:1;line-height:1.3}
+.done-bar button{min-height:40px;background:transparent;border-color:var(--gd);font-size:15px;flex:none}
+.seg{display:flex;gap:8px;margin:0 0 14px}
+.seg button{flex:1}
+button{font:600 16px Barlow;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button.on,.go{background:var(--g);color:#0c1a10;border-color:var(--g)}
+.ghost{background:transparent}
+h3{font-size:22px;margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h3 small{font:500 14px Barlow;color:var(--mute)}
+.list{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:64px;width:100%;text-align:left;font-weight:500}
+.row .th{width:64px;height:44px;border-radius:8px;background:#000 center/cover;flex:none;position:relative}
+.row .th::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-40%,-50%);border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;filter:drop-shadow(0 0 3px #000)}
+.row .nm{flex:1;line-height:1.25}
+.row .nm small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.row .rp{font:800 22px "Barlow Condensed";color:var(--g);white-space:nowrap;text-align:right}
+.row.plain{min-height:52px}
+.rounds{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.rounds button{width:52px;padding:0}
+.rounds button.done{background:var(--gd);border-color:var(--gd);color:#fff}
+.note{font-size:14px;color:var(--mute);margin:8px 2px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:8px}
+.box p{margin:.3em 0}.box ul{margin:.3em 0;padding-left:1.2em}.box li{margin:.25em 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{white-space:nowrap}
+.cta{margin-top:18px;width:100%;min-height:54px;font-size:18px}
+.hist{font-size:15px;color:var(--mute)}.hist b{color:var(--ink)}
+/* temporizador fijo */
+.timer{position:fixed;left:0;right:0;bottom:calc(64px + var(--safe-b));display:flex;justify-content:center;pointer-events:none}
+.timer>div{pointer-events:auto;max-width:640px;width:calc(100% - 24px);display:flex;align-items:center;gap:10px;background:#0f1114;border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 8px 24px #0008;position:relative;overflow:hidden}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:3px}
+.tbar i{display:block;height:100%;width:0;background:var(--g)}
+.timer.alert .tbar i{background:var(--r)}
+.timer.paused .tval{color:var(--mute)}
+.timer.end>div{border-color:var(--g)}
+#tgo{flex:none;min-width:78px;padding:0 12px}
+#tstop{flex:none;width:44px;padding:0;display:grid;place-items:center}
+#tstop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tval{font:800 34px "Barlow Condensed";min-width:84px;font-variant-numeric:tabular-nums}
+.tlab{flex:1;font-size:14px;color:var(--mute);line-height:1.25}
+.tlab b{color:var(--ink);display:block;font-size:15px}
+.timer.run .tval{color:var(--g)}.timer.alert .tval{color:var(--r)}
+/* navegación */
+nav{position:fixed;left:0;right:0;bottom:0;background:#0f1114;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--safe-b)}
+nav div{display:flex;max-width:640px;width:100%}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:64px;color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 4px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--g);background:none}
+/* hoja de ejercicio */
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:14px 16px calc(24px + var(--safe-b));border-top:1px solid var(--line)}
+.hold{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.hold span{font-size:14px;color:var(--mute);flex-basis:100%}
+.hold button{min-width:68px}
+.sh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.sh-top h2{font-size:30px}
+.sh-top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.vid{position:relative;aspect-ratio:16/9;background:#000 center/cover;border-radius:12px;overflow:hidden;border:0;width:100%;padding:0;display:block}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:12px;background:var(--r);display:grid;place-items:center}
+.vid .play::after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.yt{display:inline-block;margin:8px 0 2px;color:var(--g);font-size:14px}
+.sec{font:800 18px "Barlow Condensed";color:var(--g);margin:16px 0 4px}
+.sheet ol,.sheet ul{margin:0;padding-left:1.25em}.sheet li{margin:.35em 0}
+.tip{background:#1f2a22;border-left:3px solid var(--g);padding:10px 12px;border-radius:8px;margin-top:14px;font-size:15px}
+.lib .row{min-height:60px}
+@media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+button{transition:transform .08s ease-out}button:active{transform:scale(.97)}nav button:active{transform:none}
+.timer.end>div{animation:pop .5s ease-out 2}@keyframes pop{50%{background:#173a22}}}
+@media(max-width:380px){.top h1{font-size:34px}.hero h2{font-size:30px}.row .th{width:52px;height:38px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="view on" id="v-hoy"></section>
+  <section class="view" id="v-ses">
+    <div class="top"><h1>Sesiones</h1></div>
+    <div class="seg" id="segSes"></div>
+    <div id="sesBody"></div>
+  </section>
+  <section class="view lib" id="v-ej">
+    <div class="top"><h1>Ejercicios</h1><div class="pill">Toca uno para ver<br>video y técnica</div></div>
+    <div id="libBody"></div>
+  </section>
+  <section class="view" id="v-plan">
+    <div class="top"><h1>Plan</h1></div>
+    <div id="planBody"></div>
+  </section>
+</main>
+
+<div class="timer" id="timer"><div>
+  <div class="tval" id="tval" role="timer">1:30</div>
+  <div class="tlab" id="tlab"><b>Descanso</b>entre rondas</div>
+  <button class="go" id="tgo">Iniciar</button>
+  <button class="ghost" id="tstop" aria-label="Reiniciar el temporizador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 14a7 7 0 1 0 1.2-6.6L4 10"/></svg></button>
+  <span class="tbar" aria-hidden="true"><i id="tfill"></i></span>
+</div></div>
+
+<nav aria-label="Secciones"><div>
+  <button data-v="hoy" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>Hoy</button>
+  <button data-v="ses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg>Sesiones</button>
+  <button data-v="ej"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/></svg>Ejercicios</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/></svg>Plan</button>
+</div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div id="sheetBody"></div></div>
+
+<script>
+{
+/* ---------- EJERCICIOS ---------- */
+const EX = {
+  halo:{n:'Halo con kettlebell',eq:'Kettlebell 12 kg',m:'Hombros, espalda alta y core',v:'wJcmanVh5EE',
+    how:['Toma la kettle por los costados del asa, invertida (la bola hacia arriba), a la altura del pecho.','Aprieta abdomen y glúteos para que el tronco no se mueva.','Rodea la cabeza lento, pasando la kettle cerca de la nuca y de vuelta por delante de la cara.','Haz la mitad de las vueltas hacia un lado y la otra mitad hacia el otro.'],
+    err:['Arquear la espalda baja para compensar.','Mover la cabeza en vez de los brazos.','Hacerlo rápido: es un ejercicio de control.'],
+    easy:'Haz círculos más chicos o hazlo arrodillado.',hard:'Más lento, con 3 segundos por vuelta.',tip:'Es calentamiento: busca movilidad de hombros, no cansarte.'},
+  squat:{n:'Sentadilla sin peso',eq:'Peso corporal',m:'Piernas y glúteos',v:'NE1u1y7vJ2s',
+    how:['Pies al ancho de los hombros, puntas levemente hacia afuera.','Baja llevando la cadera atrás y abajo, como si te sentaras.','Rodillas en la dirección de las puntas de los pies.','Sube empujando el suelo con todo el pie.'],
+    err:['Talones que se levantan.','Rodillas que se van hacia adentro.'],easy:'Baja hasta una silla.',hard:'Pasa a la sentadilla goblet.',tip:'El video muestra la versión goblet: es el mismo movimiento, sin la kettle.'},
+  hinge:{n:'Bisagra de cadera sin peso',eq:'Peso corporal',m:'Glúteos e isquiotibiales (parte de atrás del muslo)',v:'pCrNlGFo7h4',
+    how:['De pie, manos en la cadera, rodillas apenas flexionadas.','Lleva la cadera hacia atrás como si cerraras una puerta con el poto.','El torso baja solo porque la cadera va atrás; la espalda queda recta.','Vuelve apretando glúteos.'],
+    err:['Doblar la espalda para bajar más.','Convertirlo en sentadilla (doblar mucho las rodillas).'],easy:'Hazlo de espalda a una pared y tócala con el poto.',hard:'Hazlo con la barra.',tip:'Este patrón es la base del peso muerto rumano y del swing. Vale la pena dominarlo.'},
+  goblet:{n:'Sentadilla goblet',eq:'Kettlebell 12 kg',m:'Cuádriceps, glúteos y core',v:'NE1u1y7vJ2s',
+    how:['Toma la kettle por los costados del asa, pegada al pecho, codos hacia abajo.','Pies algo más abiertos que los hombros, puntas un poco hacia afuera.','Baja entre las piernas con el pecho alto, hasta que los codos casi toquen las rodillas.','Sube empujando con todo el pie y aprieta glúteos arriba.'],
+    err:['Despegar la kettle del pecho.','Inclinarse hacia adelante y redondear la espalda.','Bajar apurado y rebotar.'],
+    easy:'Baja hasta una silla o un cajón.',hard:'Baja en 3 segundos y haz una pausa de 2 segundos abajo.',tip:'Si los talones se levantan, abre un poco más los pies.'},
+  rdl:{n:'Peso muerto rumano con barra',eq:'Barra Z con 20 kg',m:'Isquiotibiales, glúteos y espalda baja',v:'pCrNlGFo7h4',
+    how:['Levanta la barra del suelo como un peso muerto normal (rodillas flexionadas, espalda recta) y quédate de pie.','Agarre en la parte recta exterior de la barra, manos al ancho de los hombros.','Rodillas apenas flexionadas y fijas. Lleva la cadera hacia atrás y deja que la barra baje rozando los muslos.','Baja hasta que sientas tensión fuerte atrás del muslo (normalmente bajo la rodilla o a media canilla).','Sube empujando la cadera hacia adelante y aprieta glúteos arriba, sin echarte hacia atrás.'],
+    err:['Redondear la espalda para llegar más abajo.','Alejar la barra del cuerpo.','Doblar mucho las rodillas: eso ya es otro ejercicio.'],
+    easy:'Baja solo hasta las rodillas.',hard:'Baja en 3 segundos, o hazlo a una pierna con la kettle.',tip:'Tu límite no lo pone el suelo, lo pone tu espalda: bajas hasta donde sigue recta.'},
+  floor:{n:'Press de pecho en el suelo',eq:'Barra Z con 20 kg',m:'Pectorales, tríceps y hombros',v:'IDJ-wKQnYlU',
+    how:['Para subir la barra sin rack: siéntate con la barra sobre la cadera, recuéstate y llévala rodando hasta la parte baja del pecho.','Rodillas flexionadas y pies apoyados en el suelo.','Agarre en la parte recta exterior, un poco más abierto que los hombros.','Empuja hasta estirar los brazos. Baja controlado hasta que los codos toquen el suelo suave, pausa de 1 segundo y vuelve a subir.'],
+    err:['Golpear los codos contra el suelo.','Abrir los codos en 90°: déjalos a unos 45° del cuerpo.','Muñecas dobladas hacia atrás.'],
+    easy:'Menos repeticiones por ronda o pausa más corta.',hard:'Baja en 3 segundos con 2 segundos de pausa abajo.',tip:'El video muestra cómo poner la barra en posición sin rack. Aprende eso primero.'},
+  plank:{n:'Plancha',eq:'Peso corporal',m:'Abdomen y core completo',v:'LKd2gK40YCY',
+    how:['Antebrazos en el suelo, codos bajo los hombros.','Cuerpo en línea recta desde la cabeza hasta los talones.','Aprieta glúteos y abdomen como si te fueran a dar un golpe en la guata.','Respira corto y sin soltar la tensión.'],
+    err:['Cadera caída (te duele la espalda baja).','Poto muy arriba.','Aguantar la respiración.'],
+    easy:'Apoya las rodillas.',hard:'Levanta un pie o un brazo alternando.',tip:'Mejor 30 segundos perfectos que 60 desarmados.'},
+  row:{n:'Remo inclinado con barra',eq:'Barra Z con 20 kg',m:'Dorsales, espalda media y bíceps',v:'e6_W73Vs5yk',
+    how:['Levanta la barra y haz una bisagra de cadera hasta dejar el torso a unos 45°.','Agarre en las curvas exteriores de la barra Z, palmas hacia abajo.','Tira la barra hacia el ombligo llevando los codos hacia atrás, pegados al cuerpo.','Junta las escápulas arriba y baja controlado.'],
+    err:['Levantar el torso para usar impulso.','Redondear la espalda.','Tirar con los brazos sin juntar las escápulas.'],
+    easy:'Torso más vertical o menos repeticiones.',hard:'Pausa de 2 segundos arriba con la barra pegada al cuerpo.',tip:'Si te molesta la espalda baja, apoya la frente en el respaldo de una silla.'},
+  ohp:{n:'Press militar de pie',eq:'Barra Z con 20 kg',m:'Hombros, tríceps y core',v:'8GTjlUPUPKQ',
+    how:['Lleva la barra a los hombros: desde los muslos, un pequeño impulso de cadera y codos rápido por debajo de la barra.','Pies al ancho de la cadera, glúteos y abdomen apretados.','Empuja la barra recta hacia arriba, pasando la cabeza levemente hacia atrás para que la barra suba en línea recta.','Arriba, la barra queda sobre la mitad del pie, con los brazos junto a las orejas. Baja controlado a los hombros.'],
+    err:['Arquear la espalda baja (señal de que no aprietas glúteos).','Empujar la barra hacia adelante en vez de hacia arriba.','Usar las piernas en cada repetición.'],
+    easy:'Hazlo con la kettle a una mano.',hard:'Baja en 3 segundos.',tip:'Es el ejercicio donde antes te vas a quedar corto de peso. Si 8 repeticiones se vuelven fáciles, sube a 10–12.'},
+  lunge:{n:'Zancada hacia atrás goblet',eq:'Kettlebell 12 kg',m:'Cuádriceps, glúteos y equilibrio',v:'qd4uoK5iXGI',
+    how:['Kettle pegada al pecho, codos hacia abajo.','Da un paso largo hacia atrás y baja hasta que la rodilla de atrás casi toque el suelo.','El peso va en la pierna de adelante; la rodilla de adelante sigue la dirección del pie.','Vuelve empujando con el talón de adelante. Alterna piernas o completa un lado primero.'],
+    err:['Paso muy corto: la rodilla de adelante se va muy adelante.','Rodilla que se va hacia adentro.','Torso que se cae hacia adelante.'],
+    easy:'Sin peso, con una mano en un mueble para equilibrarte.',hard:'Más lento o con pausa abajo.',tip:'Hacia atrás es más amable con las rodillas que hacia adelante.'},
+  curl:{n:'Curl con barra Z',eq:'Barra Z con 20 kg',m:'Bíceps y antebrazos',v:'jkwxFce71ao',
+    how:['De pie, agarre en las curvas internas de la barra Z, palmas mirando hacia arriba en ángulo.','Codos pegados a los costados.','Sube la barra doblando solo los codos.','Baja lento hasta estirar los brazos.'],
+    err:['Balancear el cuerpo para subir.','Despegar los codos hacia adelante.','Soltar la barra en la bajada.'],
+    easy:'Menos repeticiones.',hard:'Baja en 3 o 4 segundos.',tip:'Si 20 kg más la barra te queda pesado para 12 repeticiones, haz 8 y súbelo de a poco.'},
+  swing:{n:'Swing con kettlebell',eq:'Kettlebell 12 kg',m:'Glúteos, isquiotibiales, core y cardio',v:'njsTlHiI2BE',
+    how:['Kettle en el suelo, un paso adelante de tus pies. Pies algo más abiertos que los hombros.','Bisagra de cadera, toma la kettle con las dos manos y llévala hacia atrás entre las piernas, como un pase de fútbol americano.','Empuja la cadera hacia adelante con fuerza y aprieta glúteos: la kettle sube sola hasta la altura del pecho.','Deja que caiga y recíbela con la cadera hacia atrás, no agachándote.','Para terminar, frena atrás entre las piernas y déjala en el suelo adelante.'],
+    err:['Hacer sentadilla en vez de bisagra.','Levantar la kettle con los brazos.','Echarte hacia atrás arriba: el cuerpo queda recto como en una plancha de pie.'],
+    easy:'Domina primero el peso muerto rumano y la bisagra.',hard:'Swing a una mano.',tip:'Hazlo sobre piso firme, no sobre la alfombra, y con espacio libre adelante. Si te molesta la espalda baja, cámbialo por peso muerto rumano.'},
+  kbpress:{n:'Press con kettlebell a una mano',eq:'Kettlebell 12 kg',m:'Hombro, tríceps y core',v:'qmEve4dXzgE',
+    how:['Lleva la kettle a la posición rack: apoyada en el antebrazo, junto al pecho, codo abajo y muñeca recta.','Aprieta glúteos y abdomen.','Empuja hacia arriba hasta estirar el brazo, con el bíceps junto a la oreja.','Baja controlado de vuelta a la posición rack.'],
+    err:['Inclinar el cuerpo hacia el lado contrario.','Muñeca doblada hacia atrás.','Arquear la espalda.'],
+    easy:'Hazlo arrodillado o sentado.',hard:'Baja en 3 segundos.',tip:'En el EMOM son 4 repeticiones por brazo: cortas y limpias.'},
+  kbrow:{n:'Remo a una mano con kettlebell',eq:'Kettlebell 12 kg',m:'Dorsal, espalda media y bíceps',v:'xzeal97COTc',
+    how:['Apoya la mano libre en un mueble firme o en tu rodilla, con la espalda recta y casi paralela al suelo.','Kettle colgando bajo el hombro.','Tira llevando el codo hacia la cadera, no hacia el techo.','Baja hasta estirar el brazo y repite. Completa un lado y cambia.'],
+    err:['Girar el torso para subirla.','Encoger el hombro hacia la oreja.'],
+    easy:'Menos repeticiones.',hard:'Pausa de 2 segundos arriba.',tip:'Piensa en meter la kettle en el bolsillo.'},
+  side:{n:'Plancha lateral',eq:'Peso corporal',m:'Oblicuos y core lateral',v:'kyOeSuh7LLo',
+    how:['De lado, antebrazo en el suelo con el codo bajo el hombro.','Piernas estiradas, un pie sobre el otro (o uno delante del otro).','Levanta la cadera hasta que el cuerpo quede en línea recta.','Aguanta sin dejar caer la cadera. Cambia de lado.'],
+    err:['Cadera caída.','Hombro hundido.','Cuerpo girado hacia el suelo.'],
+    easy:'Apoya la rodilla de abajo.',hard:'Levanta la pierna de arriba.',tip:'30 segundos por lado.'}
+};
+
+/* ---------- SESIONES ---------- */
+const WARM = [['halo','10 (5 + 5)'],['squat','10'],['hinge','10'],['plank','20 s']];
+const SES = {
+  A:{t:'Día A',s:'Piernas y empuje',items:[['goblet','12'],['rdl','10'],['floor','10'],['plank','30–45 s']],fin:true},
+  B:{t:'Día B',s:'Tirón y hombros',items:[['row','10'],['ohp','8'],['lunge','8 / pierna'],['curl','12']],fin:true},
+  C:{t:'Día C',s:'Potencia y condición',emom:true},
+  R:{t:'Descanso',s:'Caminata de 30–45 min'}
+};
+const ROT = ['A','B','C','A','B','C','R'];
+
+/* ---------- ESTADO ---------- */
+const KEY='rutina-v1';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
+let st=load()||{start:'',idx:0,log:[],rounds:{}};if(!st.start)st.start=today();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+save();
+const week=()=>Math.max(1,Math.floor((Date.now()-new Date(st.start+'T00:00').getTime())/864e5/7)+1);
+const phase=()=>{const w=week();return w<=2?{r:3,rest:90,emom:12,lbl:'Semanas 1–2',goal:'Aprender la técnica'}:w<=4?{r:4,rest:60,emom:16,lbl:'Semanas 3–4',goal:'Más volumen'}:{r:4,rest:45,emom:16,lbl:'Semana 5+',goal:'Sube repeticiones o baja más lento'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+/* ---------- RENDER ---------- */
+const row=(id,reps)=>{const e=EX[id];return `<button class="row" data-ex="${id}"><span class="th" style="background-image:url(${thumb(e.v)})"></span><span class="nm">${esc(e.n)}<small>${esc(e.eq)}</small></span><span class="rp">${esc(reps)}</span></button>`};
+
+function sessionHTML(k,withTrack){
+  const s=SES[k],p=phase();
+  if(k==='R') return `<div class="box"><p><b>Caminata de 30–45 minutos.</b> No es opcional si quieres bajar de peso.</p><p>Suma pasos durante el día: 8.000 a 10.000 diarios hacen más diferencia de lo que parece.</p></div>`;
+  let h=`<h3>Calentamiento <small>4 min, sin pausa</small></h3><div class="list">${WARM.map(w=>row(...w)).join('')}</div>`;
+  if(s.emom){
+    h+=`<h3>EMOM ${p.emom} min <small>un bloque al inicio de cada minuto</small></h3>
+    <div class="list">${row('swing','15')}${row('kbpress','4 / brazo')}</div>
+    <p class="note">Minutos impares: 15 swings. Minutos pares: 8 press (4 por brazo). Descansas lo que sobre del minuto. Usa el temporizador de abajo en modo EMOM.</p>
+    <h3>Cierre <small>2 rondas</small></h3><div class="list">${row('kbrow','10 / lado')}${row('side','30 s / lado')}</div>`;
+  } else {
+    h+=`<h3>Circuito <small>${p.r} rondas · ${p.rest} s de descanso</small></h3><div class="list">${s.items.map(i=>row(...i)).join('')}</div>`;
+    if(withTrack){
+      const done=(st.rounds[today()+k])||0;
+      h+=`<div class="rounds" id="rounds">${Array.from({length:p.r},(_,i)=>`<button class="${i<done?'done':''}" data-r="${i+1}" aria-label="Ronda ${i+1}" aria-pressed="${i<done}">${i+1}</button>`).join('')}<span class="note" style="margin:0">Marca cada ronda al terminarla: el descanso parte solo</span></div>`;
+    }
+    h+=`<h3>Finalizador <small>3–4 min</small></h3><div class="list">${row('swing','3 × 15')}</div><p class="note">30 s de pausa entre series.</p>`;
+  }
+  return h;
+}
+
+function renderHoy(){
+  const k=ROT[st.idx],s=SES[k],p=phase();
+  const last=st.log[st.log.length-1];
+  document.getElementById('v-hoy').innerHTML=`
+  <div class="top"><h1>Hoy</h1><div class="pill"><b>Semana ${week()}</b>${p.lbl}: ${p.goal.toLowerCase()}</div></div>
+  ${last&&last.d===today()?`<div class="done-bar" role="status"><span><b>✓ ${esc(SES[last.s].t)} registrado hoy.</b> Abajo, lo que sigue.</span><button id="undoHoy">Deshacer</button></div>`:''}
+  <div class="hero"><div class="k">Sesión ${st.idx+1} de 7 en la rotación</div><h2>${s.t} · ${s.s}</h2>
+  <p>${k==='R'?'Hoy toca recuperar. Sal a caminar.':k==='C'?`Unos 20 minutos. EMOM de ${p.emom} min más cierre.`:`Unos 25 minutos. ${p.r} rondas con ${p.rest} s de descanso.`}</p>
+  <div class="rot" role="img" aria-label="Rotación: A, B, C, A, B, C y descanso">${ROT.map((r,i)=>`<i class="${i<st.idx?'was':i===st.idx?'now':''}">${r==='R'?'D':r}</i>`).join('')}</div></div>
+  ${sessionHTML(k,true)}
+  <button class="go cta" id="done">${k==='R'?'Listo, caminé':'Terminé la sesión'}</button>
+  <p class="note" style="text-align:center">${last?`Última: ${esc(SES[last.s].t)} el ${esc(fmt(last.d))}`:'Aún no registras sesiones.'}</p>`;
+  setTimerMode(k==='C'?'emom':'rest');
+}
+const fmt=d=>{const [y,m,dd]=d.split('-');return `${+dd}/${+m}`};
+
+let sesSel='A';
+function renderSes(){
+  document.getElementById('segSes').innerHTML=['A','B','C'].map(k=>`<button class="${k===sesSel?'on':''}" data-s="${k}">${SES[k].t}</button>`).join('');
+  document.getElementById('sesBody').innerHTML=`<div class="hero"><div class="k">${SES[sesSel].t}</div><h2>${SES[sesSel].s}</h2><p>Úsala si quieres repetir o adelantar una sesión. El registro y la rotación se manejan desde Hoy.</p></div>${sessionHTML(sesSel,false)}`;
+}
+
+function renderLib(){
+  const groups=[['Kettlebell',['goblet','swing','lunge','kbpress','kbrow','halo']],['Barra Z',['rdl','floor','row','ohp','curl']],['Peso corporal',['plank','side','squat','hinge']]];
+  document.getElementById('libBody').innerHTML=groups.map(([g,ids])=>`<h3>${g}</h3><div class="list">${ids.map(id=>row(id,'')).join('')}</div>`).join('');
+}
+
+function renderPlan(){
+  const p=phase(),hist=st.log.slice(-10).reverse();
+  document.getElementById('planBody').innerHTML=`
+  <div class="hero"><div class="k">Semana ${week()} · ${p.lbl}</div><h2>${p.goal}</h2><p>Partiste el ${esc(fmt(st.start))}. La fase avanza sola con las semanas.</p></div>
+  <h3>Rotación semanal</h3><div class="box"><p><b>A · B · C · A · B · C · descanso</b></p><p>Si te saltas un día, no pasa nada: sigues con la siguiente sesión de la lista.</p></div>
+  <h3>Progresión</h3><div class="box"><table><thead><tr><th>Semanas</th><th>Rondas</th><th>Descanso</th><th>EMOM día C</th></tr></thead><tbody>
+  <tr><td class="n">1–2</td><td>3</td><td class="n">90 s</td><td class="n">12 min</td></tr>
+  <tr><td class="n">3–4</td><td>4</td><td class="n">60 s</td><td class="n">16 min</td></tr>
+  <tr><td class="n">5+</td><td>4</td><td class="n">45 s</td><td class="n">16 min</td></tr></tbody></table>
+  <p style="margin-top:10px">Cuando completes todas las rondas con buena técnica y te sobren 2 repeticiones, suma 2 repeticiones. Con 30 kg te vas a quedar corto pronto en peso muerto rumano y remo: entonces baja en 3 segundos o pasa a la versión a una pierna o a un brazo.</p></div>
+  <h3>Comida</h3><div class="box"><p>La rutina construye fuerza. El peso lo baja la comida.</p><ul>
+  <li><b>Proteína en cada comida</b> (carne, huevo, pollo, legumbres, lácteos) para mantener músculo mientras bajas.</li>
+  <li><b>Déficit moderado</b>: come algo menos que hoy, sin dietas extremas, o se te cae la fuerza.</li>
+  <li><b>Camina todos los días</b>: 8.000 a 10.000 pasos.</li></ul></div>
+  <h3>Cómo medir</h3><div class="box"><ul><li>Pésate 1–2 veces por semana, a la misma hora. Mira la tendencia del mes, no el número de un día.</li><li>Si las repeticiones o el tiempo de plancha suben, estás ganando fuerza.</li></ul></div>
+  <h3>Historial <small>${st.log.length} sesiones</small></h3><div class="box hist">${hist.length?hist.map(h=>`<div><b>${esc(fmt(h.d))}</b> · ${esc(SES[h.s].t)} ${esc(SES[h.s].s.toLowerCase())}</div>`).join(''):'Todavía no hay registros. Marca tu primera sesión en Hoy.'}</div>
+  <h3>Ajustes</h3><div class="list">
+  <button class="row plain" id="undo">Deshacer la última sesión marcada</button>
+  <button class="row plain" id="reset">Reiniciar el plan desde la semana 1</button></div>
+  <p class="note" id="resetMsg"></p>`;
+}
+
+/* ---------- HOJA DE EJERCICIO ---------- */
+let opener=null;
+function openEx(id){
+  const e=EX[id],hs=HOLD[id];
+  opener=document.activeElement;
+  document.getElementById('sheetBody').innerHTML=`
+  <div class="sh-top"><div><h2 id="shTitle">${esc(e.n)}</h2><p>${esc(e.eq)} · ${esc(e.m)}</p></div><button class="ghost" id="close" aria-label="Cerrar">✕</button></div>
+  <button class="vid" id="vid" data-v="${e.v}" style="background-image:url(https://i.ytimg.com/vi/${e.v}/hqdefault.jpg)" aria-label="Reproducir video"><span class="play"></span></button>
+  <a class="yt" href="https://www.youtube.com/watch?v=${e.v}" target="_blank" rel="noopener">Si no se reproduce aquí, ábrelo en YouTube ↗</a>
+  ${hs?`<div class="hold"><span>Cronómetro, con 5 s para acomodarte:</span>${hs.map(s=>`<button data-hold="${s}" data-id="${id}">${s} s</button>`).join('')}</div>`:''}
+  <div class="sec">Cómo se hace</div><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <div class="sec">Errores comunes</div><ul>${e.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="sec">Ajustar dificultad</div><ul><li><b>Más fácil:</b> ${esc(e.easy)}</li><li><b>Más difícil:</b> ${esc(e.hard)}</li></ul>
+  <div class="tip">${esc(e.tip)}</div>`;
+  document.getElementById('sheet').classList.add('on');
+  document.documentElement.classList.add('lock');
+  document.getElementById('close').focus({preventScroll:true});
+  // Una entrada en el historial para que el botón "atrás" del teléfono cierre la hoja y no la app.
+  if(!(history.state&&history.state.sheet))history.pushState({sheet:1},'');
+}
+function closeEx(fromBack){
+  const sh=document.getElementById('sheet');if(!sh.classList.contains('on'))return;
+  sh.classList.remove('on');document.getElementById('sheetBody').innerHTML='';
+  document.documentElement.classList.remove('lock');
+  if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null;
+  if(fromBack!==true&&history.state&&history.state.sheet)history.back();
+}
+window.addEventListener('popstate',()=>closeEx(true));
+
+/* ---------- TEMPORIZADOR ---------- */
+// Cuenta contra el reloj y no sumando ticks: sigue exacto aunque el teléfono se bloquee o la app pase a segundo plano.
+// Modos: 'rest' (descanso entre rondas), 'emom' (día C) y 'hold' (aguantar una plancha, con 5 s para acomodarse).
+const HOLD={plank:[20,30,45],side:[30]},PREP=5;
+let mode='rest',base='rest',cur='hoy',run=false,paused=false,ended=false,endAt=0,remain=0,total=0,iv=null,lastKey='',hold=null,actx=null,wake=null,asking=false,awake=false,awakeT=null;
+const T=document.getElementById('timer'),tv=document.getElementById('tval'),tl=document.getElementById('tlab'),tgo=document.getElementById('tgo'),tf=document.getElementById('tfill');
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function beep(f=880,d=.18){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+// Pantalla encendida mientras entrenas; se suelta sola tras 10 min sin usar el temporizador.
+async function lock(on){
+  awake=on;clearTimeout(awakeT);
+  try{
+    if(on){
+      awakeT=setTimeout(()=>lock(run),6e5);
+      if(navigator.wakeLock&&!wake&&!asking&&document.visibilityState==='visible'){
+        asking=true;const w=await navigator.wakeLock.request('screen');asking=false;
+        wake=w;w.addEventListener('release',()=>{if(wake===w)wake=null});
+        if(!awake){wake=null;await w.release()}
+      }
+    }else if(wake){const w=wake;wake=null;await w.release()}
+  }catch(e){asking=false}
+}
+const syncTimer=()=>{T.style.display=(cur==='hoy'||cur==='ses'||run||paused||ended)?'flex':'none'};
+const durMs=()=>mode==='emom'?phase().emom*6e4:mode==='hold'?(hold.s+PREP)*1e3:phase().rest*1e3;
+function idle(){
+  clearInterval(iv);iv=null;run=paused=ended=false;lastKey='';
+  T.classList.remove('run','alert','paused','end');tgo.textContent='Iniciar';tf.style.width='0';
+  if(mode==='emom'){const p=phase();tv.textContent=`${p.emom}:00`;tl.innerHTML=`<b>EMOM ${p.emom} min</b>impar: swings · par: press`}
+  else if(mode==='hold'){tv.textContent=mmss(hold.s);tl.innerHTML=`<b>${esc(hold.n)}</b>aguanta ${hold.s} s`}
+  else{tv.textContent=mmss(phase().rest);tl.innerHTML=`<b>Descanso</b>entre rondas`}
+  syncTimer();
+}
+function setTimerMode(m){base=m;if(run||paused)return;mode=m;idle()}
+function reset(){mode=base;idle()}
+function begin(){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  total=durMs();remain=total;lastKey='';ended=false;T.classList.remove('end','alert');
+  if(mode==='emom')beep(1200,.3);
+  go();
+}
+function go(){
+  endAt=Date.now()+remain;run=true;paused=false;
+  T.classList.add('run');T.classList.remove('paused');tgo.textContent='Pausa';
+  lock(true);clearInterval(iv);iv=setInterval(frame,200);frame();syncTimer();
+}
+function pause(){
+  remain=Math.max(0,endAt-Date.now());run=false;paused=true;clearInterval(iv);iv=null;
+  T.classList.remove('run');T.classList.add('paused');tgo.textContent='Seguir';
+}
+function frame(){
+  const ms=Math.max(0,endAt-Date.now());
+  if(ms<=0){finish();return}
+  let key,secs;
+  if(mode==='emom'){
+    const n=total/6e4,el=total-ms,m=Math.min(n,Math.floor(el/6e4)+1);
+    secs=Math.ceil((m*6e4-el)/1e3);key=m+'.'+secs;
+    if(key!==lastKey){
+      if(lastKey&&+lastKey.split('.')[0]!==m)beep(1200,.3);else if(secs<=3)beep(660,.1);
+      tv.textContent=mmss(secs);tl.innerHTML=`<b>Minuto ${m} de ${n}</b>${m%2?'15 swings':'8 press (4 por brazo)'}`;
+    }
+    tf.style.width=(el/total*100)+'%';
+  }else if(mode==='hold'){
+    const hm=hold.s*1e3,prep=ms>hm;
+    secs=Math.ceil((prep?ms-hm:ms)/1e3);key=(prep?'p':'h')+secs;
+    if(key!==lastKey){
+      if(!prep&&lastKey[0]==='p')beep(1200,.3);else if(secs<=3)beep(660,.1);
+      tv.textContent=mmss(secs);
+      tl.innerHTML=prep?`<b>Prepárate</b>${esc(hold.n)} · ${hold.s} s`:`<b>¡Aguanta!</b>${esc(hold.n)}`;
+      T.classList.toggle('alert',!prep&&secs<=3);
+    }
+    tf.style.width=(prep?0:(1-ms/hm)*100)+'%';
+  }else{
+    secs=Math.ceil(ms/1e3);key='r'+secs;
+    if(key!==lastKey){
+      if(secs<=3){beep(660,.1);T.classList.add('alert')}
+      tv.textContent=mmss(secs);
+      if(!lastKey)tl.innerHTML='<b>Descansa</b>respira hondo';
+    }
+    tf.style.width=((1-ms/total)*100)+'%';
+  }
+  lastKey=key;
+}
+function finish(){
+  clearInterval(iv);iv=null;run=paused=false;ended=true;lastKey='';beep(1200,.6);
+  T.classList.remove('run','alert','paused');T.classList.add('end');tv.textContent='0:00';tf.style.width='100%';tgo.textContent='Iniciar';
+  if(mode==='emom')tl.innerHTML='<b>EMOM terminado</b>sigue con el cierre';
+  else if(mode==='hold'){tgo.textContent='Repetir';tl.innerHTML=`<b>¡Tiempo!</b>${hold.id==='side'?'cambia de lado y repite':'suelta y respira'}`}
+  else tl.innerHTML='<b>¡Vamos!</b>siguiente ronda';
+  syncTimer();
+}
+function startRest(){mode='rest';begin()}
+function startHold(id,s){hold={id,n:EX[id].n,s};mode='hold';begin()}
+tgo.addEventListener('click',()=>{if(run)pause();else if(paused)go();else begin()});
+document.getElementById('tstop').addEventListener('click',reset);
+
+/* ---------- NAVEGACIÓN Y EVENTOS ---------- */
+function show(v){
+  cur=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(!run&&!paused)reset();
+  if(v==='hoy')renderHoy();if(v==='ses'){renderSes();setTimerMode(sesSel==='C'?'emom':'rest')}if(v==='ej')renderLib();if(v==='plan')renderPlan();
+  syncTimer();
+  window.scrollTo(0,0);
+}
+// Deshace la última sesión marcada y devuelve las rondas que llevabas.
+function undo(){const l=st.log.pop();if(!l)return false;st.idx=(st.idx+6)%7;st.rounds=l.r?{[l.d+l.s]:l.r}:{};save();return true}
+let doneAt=0;
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+document.addEventListener('click',e=>{
+  const hb=e.target.closest('[data-hold]');if(hb){const id=hb.dataset.id,s=+hb.dataset.hold;closeEx();startHold(id,s);return}
+  const ex=e.target.closest('[data-ex]');if(ex){openEx(ex.dataset.ex);return}
+  const v=e.target.closest('#vid');if(v){if(!v.querySelector('iframe')){v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.v}?autoplay=1&playsinline=1&rel=0" title="Video del ejercicio" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`;v.style.cursor='default'}return}
+  if(e.target.closest('#close')||e.target.id==='sheet'){closeEx();return}
+  const s=e.target.closest('[data-s]');if(s){sesSel=s.dataset.s;renderSes();setTimerMode(sesSel==='C'?'emom':'rest');return}
+  const r=e.target.closest('[data-r]');if(r){const k=today()+ROT[st.idx],n=+r.dataset.r;st.rounds={[k]:(st.rounds[k]===n?n-1:n)};save();renderHoy();lock(true);if(st.rounds[k]===n&&n<phase().r)startRest();return}
+  if(e.target.id==='done'){
+    if(Date.now()-doneAt<1500)return;doneAt=Date.now();
+    const k=ROT[st.idx];st.log.push({d:today(),s:k,r:st.rounds[today()+k]||0});st.idx=(st.idx+1)%7;st.rounds={};save();
+    clearInterval(iv);iv=null;run=paused=false;lock(false);renderHoy();window.scrollTo(0,0);return}
+  if(e.target.id==='undoHoy'){if(undo()){renderHoy();window.scrollTo(0,0)}return}
+  if(e.target.id==='undo'){if(undo()){renderPlan();document.getElementById('resetMsg').textContent='Listo, se deshizo la última sesión.'}return}
+  if(e.target.id==='reset'){const b=e.target;if(b.dataset.c){st={start:today(),idx:0,log:[],rounds:{}};save();renderPlan();document.getElementById('resetMsg').textContent='Plan reiniciado. Hoy es tu semana 1.'}else{b.dataset.c='1';b.textContent='Toca de nuevo para confirmar (borra el historial)'}return}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeEx();return}
+  // Con la hoja abierta, el tabulador da la vuelta dentro de ella.
+  if(e.key==='Tab'&&document.getElementById('sheet').classList.contains('on')){
+    const f=[...document.querySelectorAll('#sheetBody button,#sheetBody a[href]')];if(!f.length)return;
+    const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(awake)lock(true);if(run)frame()}});
+
+renderHoy();
+// Deja guardadas las miniaturas de todos los ejercicios para que la lista se vea completa sin conexión.
+const warm=()=>{if(navigator.onLine)Object.values(EX).forEach(e=>{new Image().src=thumb(e.v)})};
+if('requestIdleCallback' in window)requestIdleCallback(warm);else setTimeout(warm,1500);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
