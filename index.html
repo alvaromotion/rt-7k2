@@ -455,7 +455,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 document.addEventListener('click',e=>{
   const hb=e.target.closest('[data-hold]');if(hb){const id=hb.dataset.id,s=+hb.dataset.hold;closeEx();startHold(id,s);return}
   const ex=e.target.closest('[data-ex]');if(ex){openEx(ex.dataset.ex);return}
-  const v=e.target.closest('#vid');if(v){if(!v.querySelector('iframe')){v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.v}?autoplay=1&playsinline=1&rel=0" title="Video del ejercicio" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`;v.style.cursor='default'}return}
+  const v=e.target.closest('#vid');if(v){if(!v.querySelector('iframe')){v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.v}?autoplay=1&playsinline=1&rel=0" title="Video del ejercicio" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;v.style.cursor='default'}return}
   if(e.target.closest('#close')||e.target.id==='sheet'){closeEx();return}
   const s=e.target.closest('[data-s]');if(s){sesSel=s.dataset.s;renderSes();setTimerMode(sesSel==='C'?'emom':'rest');return}
   const r=e.target.closest('[data-r]');if(r){const k=today()+ROT[st.idx],n=+r.dataset.r;st.rounds={[k]:(st.rounds[k]===n?n-1:n)};save();renderHoy();lock(true);if(st.rounds[k]===n&&n<phase().r)startRest();return}
